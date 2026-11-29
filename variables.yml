@@ -21,6 +21,4 @@ flag_t4_bypass:
     type: password
     length: 16
 
-flag_t5_rop:
-    type: password
-    length: 16
+
