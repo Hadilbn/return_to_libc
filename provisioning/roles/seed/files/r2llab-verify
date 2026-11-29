@@ -2,7 +2,7 @@
 """
 r2llab-verify - vérifie votre travail sur le TP Return-to-libc et affiche VOTRE flag personnel.
 
-Usage:  sudo r2llab-verify <tache>        (tache = 1, 2, 3, 4 ou 5)
+Usage:  sudo r2llab-verify <tache>        (tache = 1, 2, 3, 4 )
         sudo r2llab-verify list
 
 Les flags sont générés par sandbox par CyberRangeCZ : le flag d'un camarade ne vous
@@ -23,7 +23,6 @@ TITLES = {
     2: "Tache 2 - Adresse de la variable d'environnement",
     3: "Tache 3 - Lancer l'attaque et obtenir un shell root",
     4: "Tache 4 - Contourner la contre-mesure du shell (dash)",
-    5: "Tache 5 (bonus) - Return-Oriented Programming",
 }
 
 
@@ -145,16 +144,10 @@ def check_task4(lab):
     return res
 
 
-def check_task5(lab):
-    res = []
-    rc, out = run_retlib(lab)
-    n = len(re.findall(r"Function foo\(\) is invoked \d+ times", out))
-    res.append((n == 10, "foo() a été invoquée exactement 10 fois (trouvé: %d)" % n))
-    res.append((got_root(out), "un shell root (uid=0) est bien obtenu après les 10 appels à foo()"))
-    return res
 
 
-CHECKS = {1: check_task1, 2: check_task2, 3: check_task3, 4: check_task4, 5: check_task5}
+
+CHECKS = {1: check_task1, 2: check_task2, 3: check_task3, 4: check_task4}
 
 
 def main(argv):
