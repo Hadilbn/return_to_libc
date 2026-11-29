@@ -200,8 +200,8 @@
       "answer": null,
       "answer_variable_name": "flag_t4_bypass",
       "variant_answers": true,
-      "content": "`/bin/sh` pointe actuellement vers `zsh`. En conditions reelles il pointe souvent vers `dash`, qui **abandonne les privileges Set-UID** sauf invoque avec `bash -p`.\n\n1. Revenez a la configuration realiste :\n```\n$ sudo ln -sf /bin/dash /bin/sh\n```\n2. Completez `~/lab/exploit_task4_skeleton.py` pour que l'exploit retourne cette fois vers **`execv()`**, afin d'executer directement `\"/bin/bash\" \"-p\"`.\n\nRappel : `execv(pathname, argv[])`, avec `argv[0]=\"/bin/bash\"`, `argv[1]=\"-p\"`, `argv[2]=NULL`.\n\nValidez avec :\n```\nsudo r2llab-verify 4\n```\n(cet outil verifie a la fois que `/bin/sh` pointe vers `dash` ET que vous obtenez quand meme un shell root - si vous reutilisez simplement le badfile de la Tache 3, ca echouera car `system()` passera desormais par dash et perdra les privileges).",
-      "solution": "On construit, dans `badfile`, le tableau `argv[]` a un offset connu de `input[]` (affiche par le programme), ainsi que les chaines `\"/bin/bash\\0\"` et `\"-p\\0\"`. On fait pointer l'adresse de retour ecrasee vers `execv()`.",
+      "content": "`/bin/sh` pointe actuellement vers `zsh`. En conditions reelles il pointe souvent vers `dash`, qui **abandonne les privileges Set-UID** sauf invoque avec `bash -p`.\n\n1. Revenez a la configuration realiste :\n```\n$ sudo ln -sf /bin/dash /bin/sh\n```\n2. Completez `~/lab/exploit_task4_skeleton.py`. Le squelette vous fournit une structure pour construire le tableau `argv[]` a la fin du buffer. Vous devez uniquement :\n- Trouver l'adresse de `execv()` (via `gdb`).\n- Trouver l'adresse du `buffer` (affichee par `./retlib`).\n- Calculer les offsets **X**, **Y** et **Z** pour placer correctement ces adresses sur la pile.\n\nRappel : `execv(pathname, argv[])`, avec `argv[0]=\"/bin/bash\"`, `argv[1]=\"-p\"`, `argv[2]=NULL`.\n\nValidez avec :\n```\nsudo r2llab-verify 4\n```\n(cet outil verifie a la fois que `/bin/sh` pointe vers `dash` ET que vous obtenez quand meme un shell root - si vous reutilisez simplement le badfile de la Tache 3, ca echouera car `system()` passera desormais par dash et perdra les privileges).",
+      "solution": "L'adresse de retour (Y) se calcule comme a la Tache 3 (EBP + 4 - adresse_buffer). Ensuite, l'adresse de execv() prend la place de Y. L'adresse bidon prend Y+4. L'adresse de la chaine \"/bin/bash\" (X) prend Y+8. L'adresse du tableau argv[] (Z) prend Y+12. Les chaines et le tableau sont construits automatiquement par le squelette a la fin du buffer.",
       "solution_penalized": true,
       "hints": [
         {
@@ -211,14 +211,14 @@
           "order": 0
         },
         {
-          "title": "Comment construire argv[] sans l'ecrire litteralement dans badfile ?",
-          "content": "Le `NULL` final stopperait `strcpy()` s'il etait dans `badfile`. Construisez plutot `argv[]` dans le buffer `input[]` du `main()`, dont l'adresse est deja imprimee par le programme.",
+          "title": "Comment calculer X, Y, Z pour execv ?",
+          "content": "La pile pour execv(pathname, argv) est : [Adresse de retour = execv] -> [Adresse bidon] -> [Arg 1 : pathname (X)] -> [Arg 2 : argv[] (Z)]. Deduisez-en Y (l'adresse de retour), puis X et Z en ajoutant 4 octets a chaque fois.",
           "hint_penalty": 10,
           "order": 1
         },
         {
           "title": "Quelle fonction utiliser pour prendre la main ?",
-          "content": "Faites pointer l'adresse de retour ecrasee vers `execv()` plutot que `system()`.",
+          "content": "Faites pointer l'adresse de retour ecrasee (Y) vers `execv()` plutot que `system()`.",
           "hint_penalty": 15,
           "order": 2
         }
