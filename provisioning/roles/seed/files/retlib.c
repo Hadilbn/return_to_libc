@@ -39,9 +39,3 @@ int main(int argc, char **argv)
     return 1;
 }
 
-// Utilisée uniquement dans la tâche optionnelle (ROP)
-void foo(){
-    static int i = 1;
-    printf("Function foo() is invoked %d times\n", i++);
-    return;
-}
