@@ -50,7 +50,7 @@ def run_retlib(lab, stdin_text="id\nexit\n", timeout=6):
 
 
 def got_root(output):
-    return re.search(r"\buid=0\b", output) is not None
+    return re.search(r"\b(uid|euid)=0\b", output) is not None
 
 
 def parse_addr_file(path):
