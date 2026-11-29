@@ -19,7 +19,7 @@
       "order": 0,
       "estimated_duration": 0,
       "minimal_possible_solve_time": null,
-      "content": "# TP note : Return-to-libc\n\n**Score total : 200 points plateforme = 20/20** (le bareme est multiplie par 10 car la plateforme n'accepte que des nombres entiers pour les points et les indices).\n\n- Chaque indice revele coute des points (5, 10, 15 ou 20 selon la tache = **-0.5 a -2 /20**), qu'il vous serve ou non.\n- Les taches se debloquent **une par une**.\n- La Tache 5 est optionnelle (ROP) et rapporte des points bonus au-dela de 200.\n\n## Important : vos flags sont PERSONNELS\n\nChaque sandbox recoit des flags aleatoires differents. Vous ne les obtenez **pas** en lisant un fichier : vous devez lancer, depuis votre machine :\n\n```\nsudo r2llab-verify <numero_de_tache>\n```\n\nCet outil inspecte votre travail reel (execution de votre exploit, privileges obtenus) et n'affiche votre flag personnel que si tout est correct. Le flag d'un camarade ne fonctionnera pas pour vous.\n\n## Objectif pedagogique\n\nExploiter un depassement de tampon sur un binaire Set-UID root via une attaque Return-to-libc, en contournant la protection de pile non-executable.\n\nCe TP est inspire du SEED Labs *Return-to-libc Attack Lab* (W. Du, CC BY-NC-SA 4.0)."
+      "content": "# TP note : Return-to-libc\n\n**Score total : 200 points plateforme = 20/20** (le bareme est multiplie par 10 car la plateforme n'accepte que des nombres entiers pour les points et les indices).\n\n- Chaque indice revele coute des points (5, 10, 15 ou 20 selon la tache = **-0.5 a -2 /20**), qu'il vous serve ou non.\n- Les taches se debloquent **une par une**.\n\n## Important : vos flags sont PERSONNELS\n\nChaque sandbox recoit des flags aleatoires differents. Vous ne les obtenez **pas** en lisant un fichier : vous devez lancer, depuis votre machine :\n\n```\nsudo r2llab-verify <numero_de_tache>\n```\n\nCet outil inspecte votre travail reel (execution de votre exploit, privileges obtenus) et n'affiche votre flag personnel que si tout est correct. Le flag d'un camarade ne fonctionnera pas pour vous.\n\n## Objectif pedagogique\n\nExploiter un depassement de tampon sur un binaire Set-UID root via une attaque Return-to-libc, en contournant la protection de pile non-executable.\n\nCe TP est inspire du SEED Labs *Return-to-libc Attack Lab* (W. Du, CC BY-NC-SA 4.0)."
     },
     {
       "title": "Acces au sandbox",
@@ -232,43 +232,9 @@
       "commands_required": false
     },
     {
-      "title": "Tache 5 (BONUS) - Return-Oriented Programming",
-      "level_type": "TRAINING_LEVEL",
-      "order": 7,
-      "estimated_duration": 30,
-      "minimal_possible_solve_time": null,
-      "answer": null,
-      "answer_variable_name": "flag_t5_rop",
-      "variant_answers": true,
-      "content": "**Tache optionnelle, points bonus au-dela de 200.**\n\nFaites en sorte que `foo()` (jamais appelee dans `retlib.c`) soit invoquee **10 fois d'affilee** avant d'obtenir le shell root (execv comme a la Tache 4).\n\nPrincipe : chaque retour de `foo()` doit pointer vers `foo()` elle-meme (10 fois), puis le 10e retour pointe vers `execv()`.\n\nValidez avec :\n```\nsudo r2llab-verify 5\n```",
-      "solution": "On chaine 10 fois l'adresse de `foo()` comme adresse de retour successive sur la pile, puis on fait pointer le dernier retour vers `execv()` avec les memes arguments qu'a la Tache 4.",
-      "solution_penalized": true,
-      "hints": [
-        {
-          "title": "Par quoi commencer ?",
-          "content": "Reprenez votre solution de la Tache 4, et remplacez la premiere adresse de retour par 10 adresses consecutives de `foo()`.",
-          "hint_penalty": 5,
-          "order": 0
-        },
-        {
-          "title": "foo() a-t-elle besoin d'arguments sur la pile ?",
-          "content": "Non : chaque retour ne consomme que 4 octets, ce qui simplifie le chainage.",
-          "hint_penalty": 10,
-          "order": 1
-        }
-      ],
-      "incorrect_answer_limit": 20,
-      "attachments": [],
-      "max_score": 30,
-      "reference_solution": [],
-      "mitre_techniques": [],
-      "expected_commands": [],
-      "commands_required": false
-    },
-    {
       "title": "Fin du TP",
       "level_type": "INFO_LEVEL",
-      "order": 8,
+      "order": 7,
       "estimated_duration": 0,
       "minimal_possible_solve_time": null,
       "content": "Bravo, vous avez termine le TP Return-to-libc.\n\nDeposez votre rapport (captures d'ecran + explications, notamment pour la Tache 3 bis) selon les modalites indiquees par votre enseignant.\n\nVotre score plateforme est sur 200 ; divisez par 10 pour obtenir la note sur 20."
