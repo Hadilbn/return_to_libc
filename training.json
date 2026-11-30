@@ -179,7 +179,7 @@
       "minimal_possible_solve_time": null,
       "answer": "non",
       "variant_answers": false,
-      "content": " **Question** : renommez `retlib` en un nom de longueur differente et relancez l'attaque **sans modifier** `badfile`. Reussit-elle encore ? ",
+      "content": " **Question** : renommez `retlib` en un nom de longueur differente et relancez l'attaque **sans modifier** `badfile`. Reussit-elle encore ? Validez avec `oui` ou 'non' ",
       "solution": "1. Sans `exit()`, le programme continue en executant du code arbitraire apres le retour de `system()` (souvent un crash). 2. Changer la longueur du nom du binaire decale l'adresse de la variable d'environnement `MYSHELL` sur la pile : l'exploit, qui pointe vers une adresse fixe, echoue generalement.",
       "solution_penalized": false,
       "hints": [],
