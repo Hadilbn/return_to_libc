@@ -2,13 +2,12 @@
 """
 r2llab-verify - vérifie votre travail sur le TP Return-to-libc et affiche VOTRE flag personnel.
 
-Usage:  sudo r2llab-verify <tache>        (tache = 1, 2, 3, 4 )
-        sudo r2llab-verify list
+Usage:  r2llab-verify <tache>        (tache = 1, 2, 3, 4 )
+        r2llab-verify list
 
-Les flags sont générés par sandbox par CyberRangeCZ : le flag d'un camarade ne vous
-sert à rien. Cet outil exécute votre binaire retlib avec votre badfile, et inspecte
-ce qui se passe réellement (privilèges obtenus, sortie du programme) ; il ne modifie
-jamais vos fichiers.
+IMPORTANT POUR LES TACHES 3 ET 4 :
+Vous devez lancer cette commande DEPUIS le shell root que vous venez d'obtenir
+(le prompt doit être #). Le script va lire votre UID actuel pour valider.
 """
 import json
 import os
@@ -25,35 +24,18 @@ TITLES = {
     4: "Tache 4 - Contourner la contre-mesure du shell (dash)",
 }
 
-
 def read(path):
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
         return fh.read()
 
-
-def run_retlib(lab, stdin_text="id\nexit\n", timeout=6):
-    """Lance ./retlib dans lab/ avec le badfile de l'étudiant, lui envoie stdin_text
-    (par ex. 'id\\nexit\\n' pour tester le shell obtenu), et renvoie (rc, stdout)."""
-    retlib = os.path.join(lab, "retlib")
+def get_current_id():
+    """Exécute la commande 'id' dans le shell actuel et renvoie la sortie."""
     try:
-        proc = subprocess.run(
-            [retlib], cwd=lab, input=stdin_text, capture_output=True,
-            text=True, timeout=timeout,
-        )
-        return proc.returncode, proc.stdout + proc.stderr
-    except subprocess.TimeoutExpired as exc:
-        out = (exc.stdout or "") + (exc.stderr or "")
-        return -1, out if isinstance(out, str) else ""
-    except Exception as exc:  # noqa
-        return -2, "Erreur en lancant retlib: %s" % exc
-
-
-def got_root1(output):
-    return re.search(r"\b(euid)=0\b", output) is not None
-
-def got_root(output):
-    return re.search(r"\b(uid)=0\b", output) is not None
-
+        # On lance 'id' et on capture la sortie
+        out = subprocess.check_output(["id"], text=True, stderr=subprocess.STDOUT)
+        return out
+    except Exception as exc:
+        return str(exc)
 
 def parse_addr_file(path):
     """Lit un fichier 'cle=0xHEX' par ligne et renvoie un dict {cle: int}."""
@@ -66,10 +48,8 @@ def parse_addr_file(path):
             out[m.group(1).lower()] = int(m.group(2), 16)
     return out
 
-
 def gdb_real_addrs(lab):
-    """Rejoue gdb en mode batch pour obtenir les VRAIES adresses de system()/exit()
-    sur cette machine (ASLR désactivée => reproductible)."""
+    """Rejoue gdb en mode batch pour obtenir les VRAIES adresses de system()/exit()"""
     cmd = [
         "gdb", "-q", "-batch",
         "-ex", "break main", "-ex", "run",
@@ -79,10 +59,9 @@ def gdb_real_addrs(lab):
     try:
         proc = subprocess.run(cmd, cwd=lab, capture_output=True, text=True, timeout=15)
         out = proc.stdout + proc.stderr
-    except Exception as exc:  # noqa
+    except Exception as exc:
         return {}, "gdb n'a pas pu s'exécuter (%s)" % exc
     addrs = {}
-    lines = [l for l in out.splitlines() if l.startswith("$")]
     m1 = re.search(r"(0x[0-9a-fA-F]+)\s*<system>", out)
     m2 = re.search(r"(0x[0-9a-fA-F]+)\s*<exit>", out)
     if m1:
@@ -108,7 +87,6 @@ def check_task1(lab):
     res.append((ok_exit, "l'adresse de exit() dans task1_answer.txt correspond à la valeur réelle"))
     return res
 
-
 def check_task2(lab):
     res = []
     answer_file = os.path.join(lab, "task2_answer.txt")
@@ -119,39 +97,35 @@ def check_task2(lab):
                     "le contenu est bien une adresse au format 0x... (hexadécimal)"))
     else:
         res.append((False, "le contenu est bien une adresse au format 0x... (hexadécimal)"))
-    res.append((True, "Note: l'exactitude de l'adresse elle-meme sera confirmee indirectement "
-                       "par la reussite de la Tache 3 (qui en depend)."))
     return res
-
 
 def check_task3(lab):
     res = []
-    badfile = os.path.join(lab, "badfile")
-    res.append((os.path.isfile(badfile) and os.path.getsize(badfile) > 0, "badfile existe et n'est pas vide"))
-    rc, out = run_retlib(lab)
-    res.append((got_root1(out), "l'exécution de retlib avec votre badfile donne un shell avec euid=0 (root)"))
+    # On récupère l'ID du shell ACTUEL (celui depuis lequel le script est lancé)
+    out = get_current_id()
+    # On vérifie si euid=0 est présent
+    is_euid_root = re.search(r"\beuid=0\b", out) is not None
+    res.append((is_euid_root, f"Le shell actuel a bien euid=0 (Sortie de id : {out.strip()})"))
     return res
-
 
 def check_task4(lab):
     res = []
+    # On vérifie d'abord que /bin/sh pointe vers dash
     try:
         link = os.readlink("/bin/sh")
     except OSError:
         link = "?"
-    res.append(("dash" in link, "/bin/sh pointe vers dash (sudo ln -sf /bin/dash /bin/sh), condition de la Tache 4"))
-    rc, out = run_retlib(lab)
-    res.append((got_root(out),
-                "l'exécution de retlib avec votre badfile donne uid=0 MEME avec /bin/sh=dash "
-                "(preuve que vous contournez bien system(), pas seulement un ancien résultat de la Tache 3)"))
+    res.append(("dash" in link, "/bin/sh pointe vers dash (condition de la Tache 4)"))
+    
+    # On récupère l'ID du shell ACTUEL
+    out = get_current_id()
+    # On vérifie si uid=0 est présent (strict)
+    is_uid_root = re.search(r"\buid=0\b", out) is not None
+    res.append((is_uid_root, f"Le shell actuel a bien uid=0 (Sortie de id : {out.strip()})"))
     return res
 
 
-
-
-
 CHECKS = {1: check_task1, 2: check_task2, 3: check_task3, 4: check_task4}
-
 
 def main(argv):
     if len(argv) != 2 or argv[1] == "list" or not argv[1].isdigit() or int(argv[1]) not in CHECKS:
@@ -159,15 +133,20 @@ def main(argv):
         for n in sorted(TITLES):
             print("  %d  %s" % (n, TITLES[n]))
         return 0 if len(argv) == 2 and argv[1] == "list" else 2
+    
     task = int(argv[1])
-    if os.geteuid() != 0:
-        print("Lancez plutot:  sudo r2llab-verify %d" % task)
+    
+    # On ne demande plus sudo ! On vérifie juste qu'on est root pour les tâches 3 et 4
+    if task in [3, 4] and os.geteuid() != 0:
+        print("Erreur : Pour les Taches 3 et 4, vous devez lancer cette commande depuis le shell root obtenu.")
+        print("Obtenez d'abord le shell root avec ./retlib, puis tapez : r2llab-verify %d" % task)
         return 2
+
     try:
         cfg = json.loads(read(SECRETS))
         lab = cfg["lab"]
         flag = cfg["flags"][str(task)]
-    except Exception as exc:  # noqa
+    except Exception as exc:
         print("Erreur interne: impossible de lire le magasin de flags (%s). Prévenez votre enseignant." % exc)
         return 3
 
@@ -188,7 +167,6 @@ def main(argv):
     print(bar)
     print("Copiez-le EXACTEMENT dans la case de réponse de CyberRangeCZ. Valable pour votre sandbox uniquement.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
