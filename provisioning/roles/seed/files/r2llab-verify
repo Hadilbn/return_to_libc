@@ -48,8 +48,11 @@ def run_retlib(lab, stdin_text="id\nexit\n", timeout=6):
         return -2, "Erreur en lancant retlib: %s" % exc
 
 
+def got_root1(output):
+    return re.search(r"\b(euid)=0\b", output) is not None
+
 def got_root(output):
-    return re.search(r"\b(uid|euid)=0\b", output) is not None
+    return re.search(r"\b(uid)=0\b", output) is not None
 
 
 def parse_addr_file(path):
@@ -126,7 +129,7 @@ def check_task3(lab):
     badfile = os.path.join(lab, "badfile")
     res.append((os.path.isfile(badfile) and os.path.getsize(badfile) > 0, "badfile existe et n'est pas vide"))
     rc, out = run_retlib(lab)
-    res.append((got_root(out), "l'exécution de retlib avec votre badfile donne un shell avec uid=0 (root)"))
+    res.append((got_root1(out), "l'exécution de retlib avec votre badfile donne un shell avec euid=0 (root)"))
     return res
 
 
