@@ -16,8 +16,7 @@ d'une trentaine d'etudiants.
 | 4 | Tache 3 - Shell root (system/exit) | training | 60 | 6 | `sudo r2llab-verify 3` |
 | 5 | Tache 3 bis - Questions de reflexion | training | 20 | 2 | reponse `oui` (manuel) |
 | 6 | Tache 4 - Contournement dash (execv) | training | 60 | 6 | `sudo r2llab-verify 4` |
-| 7 | Tache 5 (BONUS) - ROP, foo() x10 | training | 30 | 3 bonus | `sudo r2llab-verify 5` |
-| 8 | Fin du TP | info | - | - | - |
+| 7 | Fin du TP | info | - | - | - |
 | | **Total** | | **200** | **20** | |
 
 **Penalites indices :** 5, 10, 15 ou 20 points = **-0.5 a -2 /20** (nombres entiers
@@ -75,8 +74,6 @@ A verifier malgre tout aupres de votre administrateur :
      avec `uid=0`.
    - Tache 4 : meme chose, MAIS seulement si `/bin/sh` pointe deja vers
      `dash` - impossible de recycler le badfile de la Tache 3.
-   - Tache 5 : `foo()` est invoquee exactement 10 fois ET un shell root
-     est obtenu ensuite.
    Le flag personnel n'est affiche QUE si tout est correct.
 5. L'etudiant est retire du groupe `sudo` general (seul `r2llab-verify` est
    autorise via `sudoers.d`), pour qu'il ne lise pas `secrets.json` directement.
@@ -87,7 +84,7 @@ A verifier malgre tout aupres de votre administrateur :
   `prtenv` depuis le contexte `sudo` du verificateur n'est pas fiable. Son
   exactitude est confirmee indirectement par la reussite de la Tache 3, qui
   reutilise la meme adresse dans l'exploit.
-- Les Taches 1, 3, 4 et 5 sont verifiees dynamiquement et fiables (le
+- Les Taches 1, 3 et 4  sont verifiees dynamiquement et fiables (le
   verificateur rejoue gdb ou `retlib` lui-meme sur la machine de l'etudiant).
 
 ## Importer dans CyberRangeCZ et lancer pour N etudiants
